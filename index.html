@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Ticket Booking</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><h1>Event Ticket Booking System</h1><p>Browse sample events and reserve tickets</p></header>
+<main><h2>Available Events</h2><div class="events">
+{% for event in events %}<article class="card"><h3>{{ event.name }}</h3><p>{{ event.date }} · {{ event.venue }}</p>
+<p>₹{{ "%.2f"|format(event.price) }} per ticket</p><p>Available: {{ event.available }}</p>
+<form method="post" action="/api/bookings" onsubmit="return book(event, {{ event.id }})">
+<input name="customer_name" placeholder="Your name" required><input name="quantity" type="number" min="1" max="{{ event.available }}" value="1" required>
+<button>Book (demo)</button></form></article>{% endfor %}</div><pre id="result"></pre></main>
+<script>
+async function book(e,id){e.preventDefault();const f=e.target;const res=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event_id:id,customer_name:f.customer_name.value,quantity:Number(f.quantity.value)})});document.getElementById('result').textContent=JSON.stringify(await res.json(),null,2);return false;}
+</script></body></html>
